@@ -1,0 +1,2153 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>筑波サーキット - Tsukuba Circuit Racer V4 ULTIMATE</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', 'Noto Sans JP', monospace;
+            transition: all 0.5s ease;
+            overflow-x: hidden;
+        }
+
+        /* ========== THÈMES ========== */
+        body.dark-mode {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #ffffff;
+            --accent-color: #c41e3a;
+            --card-bg: rgba(0, 0, 0, 0.8);
+            --border-color: #444;
+        }
+
+        body.light-mode {
+            background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 50%, #d4d4d4 100%);
+            color: #1a1a2e;
+            --accent-color: #c41e3a;
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --border-color: #cccccc;
+        }
+
+        body.initial-d-mode {
+            background: #000000;
+            color: #00ff00;
+            --accent-color: #00ff00;
+            --card-bg: rgba(0, 0, 0, 0.95);
+            --border-color: #00ff00;
+            font-family: 'Courier New', monospace;
+        }
+
+        body.initial-d-mode .header h1 {
+            font-family: 'Impact', sans-serif;
+            letter-spacing: 0.3em;
+            color: #00ff00;
+            text-shadow: 
+                0 0 10px #00ff00,
+                0 0 20px #00ff00,
+                0 0 30px #00ff00,
+                0 0 40px #00ff00,
+                3px 3px 0 #ff00ff;
+            animation: neonFlicker 2s infinite alternate;
+        }
+
+        @keyframes neonFlicker {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        body.initial-d-mode .card {
+            border: 2px solid #00ff00;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.5);
+        }
+
+        body.initial-d-mode .btn {
+            background: #00ff00;
+            color: #000000;
+            text-shadow: none;
+        }
+
+        body.initial-d-mode .scan-lines {
+            display: block;
+        }
+
+        .scan-lines {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 255, 0, 0.03) 0px,
+                rgba(0, 255, 0, 0.03) 1px,
+                transparent 1px,
+                transparent 2px
+            );
+            pointer-events: none;
+            z-index: 9999;
+            animation: scanline 10s linear infinite;
+        }
+
+        @keyframes scanline {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(100%); }
+        }
+
+        body.blue-mode {
+            background: linear-gradient(135deg, #001f3f 0%, #003d7a 50%, #0074d9 100%);
+            color: #ffffff;
+            --accent-color: #0074d9;
+            --card-bg: rgba(0, 31, 63, 0.8);
+            --border-color: #0074d9;
+        }
+
+        body.red-mode {
+            background: linear-gradient(135deg, #4a0000 0%, #8b0000 50%, #c41e3a 100%);
+            color: #ffffff;
+            --accent-color: #ff4444;
+            --card-bg: rgba(74, 0, 0, 0.8);
+            --border-color: #c41e3a;
+        }
+
+        body.green-mode {
+            background: linear-gradient(135deg, #0a3d0a 0%, #1a5c1a 50%, #2d8b2d 100%);
+            color: #ffffff;
+            --accent-color: #2d8b2d;
+            --card-bg: rgba(10, 61, 10, 0.8);
+            --border-color: #2d8b2d;
+        }
+
+        body.sakura-mode {
+            background: linear-gradient(135deg, #fff0f5 0%, #ffe4e9 50%, #ffc0cb 100%);
+            color: #4a0a1a;
+            --accent-color: #ff69b4;
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --border-color: #ffb6c1;
+        }
+
+        body.sunset-mode {
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 50%, #fdc830 100%);
+            color: #2a0a00;
+            --accent-color: #ff4500;
+            --card-bg: rgba(255, 107, 53, 0.2);
+            --border-color: #ff6b35;
+        }
+
+        body.night-mode {
+            background: linear-gradient(135deg, #0c0c1e 0%, #1a1a3e 50%, #2d2d5f 100%);
+            color: #e0e0ff;
+            --accent-color: #8b5cf6;
+            --card-bg: rgba(12, 12, 30, 0.9);
+            --border-color: #4c4c8f;
+        }
+
+        body.wangan-mode {
+            background: linear-gradient(135deg, #1a0033 0%, #330066 50%, #4d0099 100%);
+            color: #ffcc00;
+            --accent-color: #ffcc00;
+            --card-bg: rgba(26, 0, 51, 0.9);
+            --border-color: #ffcc00;
+        }
+
+        body.gt-mode {
+            background: linear-gradient(135deg, #003366 0%, #0066cc 50%, #0099ff 100%);
+            color: #ffffff;
+            --accent-color: #ff6600;
+            --card-bg: rgba(0, 51, 102, 0.85);
+            --border-color: #ff6600;
+        }
+
+        /* ========== PÉTALES DE CERISIER ========== */
+        .sakura-petals {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+            display: none;
+        }
+
+        body.sakura-mode .sakura-petals {
+            display: block;
+        }
+
+        .petal {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: radial-gradient(circle, #ffb6c1, #ff69b4);
+            border-radius: 50% 0 50% 0;
+            animation: fall linear infinite;
+            opacity: 0.7;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-100px) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* ========== BANDES DÉFILANTES MULTIPLES ========== */
+        .marquee-container {
+            width: 100%;
+            overflow: hidden;
+            background: var(--accent-color);
+            color: white;
+            padding: 0.6rem 0;
+            margin-bottom: 0.5rem;
+            position: relative;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .marquee-content {
+            display: flex;
+            animation: scroll-left 25s linear infinite;
+            white-space: nowrap;
+        }
+
+        .marquee-item {
+            padding: 0 3rem;
+            font-weight: bold;
+            font-size: 1rem;
+            letter-spacing: 0.1em;
+        }
+
+        @keyframes scroll-left {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .marquee-container.secondary {
+            background: linear-gradient(90deg, var(--accent-color), transparent, var(--accent-color));
+            padding: 0.5rem 0;
+        }
+
+        .marquee-container.secondary .marquee-content {
+            animation-duration: 35s;
+            animation-direction: reverse;
+        }
+
+        /* ========== LAYOUT ========== */
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        .header {
+            text-align: center;
+            border: 4px solid var(--accent-color);
+            background: var(--card-bg);
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header h1 {
+            font-size: 3.5rem;
+            font-weight: 900;
+            color: var(--accent-color);
+            text-shadow: 3px 3px 0 rgba(0, 0, 0, 0.3), 0 0 20px var(--accent-color);
+            margin-bottom: 0.5rem;
+        }
+
+        /* ========== CONTRÔLES ========== */
+        .control-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--card-bg);
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+            border: 2px solid var(--border-color);
+        }
+
+        .theme-selector {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .theme-btn {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .theme-btn:hover {
+            transform: scale(1.15);
+            border-color: var(--accent-color);
+        }
+
+        .theme-btn.active {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 20px var(--accent-color);
+        }
+
+        .theme-btn.dark { background: linear-gradient(135deg, #1a1a2e, #0f3460); }
+        .theme-btn.light { background: linear-gradient(135deg, #ffffff, #e8e8e8); }
+        .theme-btn.initial-d { 
+            background: #000000; 
+            border: 2px solid #00ff00;
+            box-shadow: 0 0 10px #00ff00;
+        }
+        .theme-btn.initial-d::after {
+            content: 'D';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #00ff00;
+            font-weight: bold;
+            font-family: 'Impact', sans-serif;
+            font-size: 1.5rem;
+        }
+        .theme-btn.blue { background: linear-gradient(135deg, #001f3f, #0074d9); }
+        .theme-btn.red { background: linear-gradient(135deg, #4a0000, #c41e3a); }
+        .theme-btn.green { background: linear-gradient(135deg, #0a3d0a, #2d8b2d); }
+        .theme-btn.sakura { background: linear-gradient(135deg, #ffb6c1, #ff69b4); }
+        .theme-btn.sunset { background: linear-gradient(135deg, #ff6b35, #fdc830); }
+        .theme-btn.night { background: linear-gradient(135deg, #1a1a3e, #8b5cf6); }
+        .theme-btn.wangan { background: linear-gradient(135deg, #330066, #ffcc00); }
+        .theme-btn.gt { background: linear-gradient(135deg, #0066cc, #ff6600); }
+
+        /* ========== NAVIGATION ========== */
+        .nav-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            background: var(--card-bg);
+            padding: 0.5rem;
+            border-radius: 10px;
+            border: 2px solid var(--border-color);
+            flex-wrap: wrap;
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 1rem;
+            background: transparent;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            color: inherit;
+            min-width: 150px;
+        }
+
+        .nav-tab:hover {
+            border-color: var(--accent-color);
+            transform: translateY(-2px);
+        }
+
+        .nav-tab.active {
+            background: var(--accent-color);
+            color: white;
+            border-color: var(--accent-color);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        /* ========== SECTIONS ========== */
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ========== CARTES ========== */
+        .card {
+            background: var(--card-bg);
+            border: 3px solid var(--accent-color);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .card h2 {
+            color: var(--accent-color);
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 0.5rem;
+        }
+
+        /* ========== BARRE DE RECHERCHE ========== */
+        .search-bar {
+            width: 100%;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            color: inherit;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+
+        .search-bar:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .search-bar::placeholder {
+            opacity: 0.6;
+        }
+
+        /* ========== GARAGE ========== */
+        .garage-container {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 95%;
+            max-width: 700px;
+            height: 100vh;
+            background: var(--card-bg);
+            border-left: 4px solid var(--accent-color);
+            padding: 2rem;
+            overflow-y: auto;
+            transition: right 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            z-index: 1001;
+            box-shadow: -10px 0 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .garage-container.open {
+            right: 0;
+        }
+
+        .garage-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+            z-index: 1000;
+        }
+
+        .garage-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .garage-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 1rem;
+        }
+
+        .close-garage {
+            background: transparent;
+            border: 2px solid var(--accent-color);
+            color: var(--accent-color);
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .close-garage:hover {
+            background: var(--accent-color);
+            color: white;
+            transform: rotate(90deg);
+        }
+
+        /* ========== CAR ITEM AVEC IMAGE ========== */
+        .car-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border-radius: 10px;
+            border: 2px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+
+        .car-item.hidden {
+            display: none;
+        }
+
+        .car-item:hover {
+            border-color: var(--accent-color);
+            transform: translateX(5px);
+        }
+
+        .car-header {
+            display: flex;
+            gap: 1rem;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .car-image-container {
+            position: relative;
+            width: 150px;
+            height: 100px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px dashed var(--border-color);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .car-image {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .car-image-placeholder {
+            font-size: 3rem;
+            opacity: 0.3;
+        }
+
+        .car-info {
+            flex: 1;
+        }
+
+        .car-name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+
+        .car-name-en {
+            font-size: 0.9rem;
+            opacity: 0.7;
+            margin-bottom: 0.5rem;
+        }
+
+        .car-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .car-checkbox {
+            width: 25px;
+            height: 25px;
+            cursor: pointer;
+            accent-color: var(--accent-color);
+        }
+
+        /* ========== ÉDITEUR DE ROUES ========== */
+        .wheel-editor-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .wheel-editor-modal.open {
+            display: flex;
+        }
+
+        .wheel-editor-content {
+            background: var(--card-bg);
+            border: 4px solid var(--accent-color);
+            border-radius: 15px;
+            padding: 2rem;
+            max-width: 900px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .wheel-editor-canvas {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto 1.5rem;
+            border: 2px solid var(--accent-color);
+            border-radius: 10px;
+            overflow: hidden;
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .wheel-editor-image {
+            width: 100%;
+            display: block;
+        }
+
+        .wheel-marker {
+            position: absolute;
+            border: 3px solid #00ff00;
+            border-radius: 50%;
+            background: rgba(0, 255, 0, 0.2);
+            cursor: move;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .wheel-marker::after {
+            content: '⚙️';
+            font-size: 1.5rem;
+        }
+
+        .wheel-marker.front-left::after { content: 'FL'; font-size: 0.8rem; color: #00ff00; font-weight: bold; }
+        .wheel-marker.front-right::after { content: 'FR'; font-size: 0.8rem; color: #00ff00; font-weight: bold; }
+        .wheel-marker.rear-left::after { content: 'RL'; font-size: 0.8rem; color: #00ff00; font-weight: bold; }
+        .wheel-marker.rear-right::after { content: 'RR'; font-size: 0.8rem; color: #00ff00; font-weight: bold; }
+
+        .wheel-controls {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        /* ========== CIRCUIT MODE ========== */
+        .circuit-mode-banner {
+            background: linear-gradient(90deg, var(--accent-color), transparent, var(--accent-color));
+            text-align: center;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border-radius: 15px;
+            border: 4px solid var(--accent-color);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        }
+
+        .circuit-mode-title {
+            font-size: 3rem;
+            font-weight: 900;
+            color: white;
+            text-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5), 0 0 20px var(--accent-color);
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.3em;
+        }
+
+        .circuit-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        .circuit-car-card {
+            background: var(--card-bg);
+            border: 4px solid var(--accent-color);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .circuit-car-card:hover {
+            transform: scale(1.05) translateY(-10px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+        }
+
+        .circuit-car-image-container {
+            position: relative;
+            width: 100%;
+            height: 200px;
+            margin-bottom: 1.5rem;
+            border-radius: 10px;
+            overflow: hidden;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .circuit-car-image {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .circuit-wheel {
+            position: absolute;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(50, 50, 50, 0.8), rgba(20, 20, 20, 0.9));
+            animation: rotateWheel 2s linear infinite;
+        }
+
+        .circuit-wheel.paused {
+            animation-play-state: paused;
+        }
+
+        @keyframes rotateWheel {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .circuit-car-name {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--accent-color);
+            margin-bottom: 0.5rem;
+            text-align: center;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .circuit-car-name-en {
+            font-size: 1.1rem;
+            opacity: 0.8;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .circuit-sound-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .circuit-sound-btn {
+            padding: 1.2rem;
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.05rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .circuit-sound-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+        }
+
+        .circuit-sound-btn.playing {
+            animation: soundPulse 1s ease-in-out infinite;
+            background: #28a745;
+        }
+
+        .circuit-sound-btn.disabled {
+            background: #666;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        @keyframes soundPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(40, 167, 69, 0.7); }
+            50% { box-shadow: 0 0 0 15px rgba(40, 167, 69, 0); }
+        }
+
+        /* ========== BOUTONS ========== */
+        .btn {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid var(--accent-color);
+            color: var(--accent-color);
+        }
+
+        .btn-danger {
+            background: #dc3545;
+        }
+
+        .btn-success {
+            background: #28a745;
+        }
+
+        .btn-small {
+            padding: 0.5rem 1rem;
+            font-size: 0.85rem;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .file-upload-label {
+            display: inline-block;
+            padding: 0.6rem 1.2rem;
+            background: var(--accent-color);
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .file-upload-label:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 0.75rem;
+            margin: 0.5rem 0;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid var(--border-color);
+            border-radius: 8px
+;
+color: inherit;
+font-size: 1rem;
+transition: all 0.3s ease;
+}
+
+input[type="text"]:focus, input[type="number"]:focus {
+        outline: none;
+        border-color: var(--accent-color);
+        box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
+    }
+
+    /* ========== LECTEUR MUSIQUE ========== */
+    .music-player {
+        background: linear-gradient(135deg, var(--accent-color) 0%, rgba(196, 30, 58, 0.7) 100%);
+        border-radius: 20px;
+        padding: 2rem;
+        margin-bottom: 1rem;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    .now-playing {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .now-playing-label {
+        font-size: 0.9rem;
+        opacity: 0.9;
+        margin-bottom: 0.5rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+    }
+
+    .track-name {
+        font-size: 1.4rem;
+        font-weight: bold;
+        color: white;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    .music-controls {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .control-btn {
+        background: rgba(255, 255, 255, 0.2);
+        border: 2px solid rgba(255, 255, 255, 0.5);
+        border-radius: 50%;
+        width: 60px;
+        height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(10px);
+    }
+
+    .control-btn:hover {
+        background: rgba(255, 255, 255, 0.3);
+        transform: scale(1.1);
+    }
+
+    .control-btn.play-btn {
+        width: 80px;
+        height: 80px;
+        background: white;
+        border-color: white;
+    }
+
+    .control-btn.play-btn:hover {
+        box-shadow: 0 8px 30px rgba(255, 255, 255, 0.6);
+    }
+
+    .control-btn svg {
+        width: 24px;
+        height: 24px;
+        fill: white;
+    }
+
+    .control-btn.play-btn svg {
+        width: 32px;
+        height: 32px;
+        fill: var(--accent-color);
+    }
+
+    .progress-bar-container {
+        width: 100%;
+        height: 6px;
+        background: rgba(255, 255, 255, 0.3);
+        border-radius: 10px;
+        overflow: hidden;
+        margin-bottom: 1rem;
+        cursor: pointer;
+    }
+
+    .progress-bar {
+        height: 100%;
+        background: white;
+        width: 0%;
+        transition: width 0.1s linear;
+        box-shadow: 0 0 10px rgba(255, 255, 255, 0.7);
+    }
+
+    input[type="range"] {
+        -webkit-appearance: none;
+        width: 100%;
+        height: 8px;
+        border-radius: 5px;
+        background: rgba(255, 255, 255, 0.3);
+        outline: none;
+        transition: all 0.3s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: white;
+        cursor: pointer;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+        transition: all 0.3s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+        transform: scale(1.3);
+    }
+
+    .volume-control {
+        margin: 1rem 0;
+    }
+
+    .volume-label {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 0.5rem;
+        font-size: 0.95rem;
+        color: white;
+    }
+
+    .track-list {
+        max-height: 300px;
+        overflow-y: auto;
+        margin-top: 1rem;
+    }
+
+    .track-item {
+        padding: 1rem;
+        background: rgba(255, 255, 255, 0.05);
+        margin: 0.5rem 0;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border-left: 4px solid transparent;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .track-item:hover {
+        background: rgba(255, 255, 255, 0.1);
+        border-left-color: var(--accent-color);
+        transform: translateX(5px);
+    }
+
+    .track-item.playing {
+        background: var(--accent-color);
+        color: white;
+        border-left-color: white;
+    }
+
+    /* ========== SCROLLBAR ========== */
+    ::-webkit-scrollbar {
+        width: 12px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 6px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: var(--accent-color);
+        border-radius: 6px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: var(--accent-color);
+        opacity: 0.8;
+    }
+
+    /* ========== RESPONSIVE ========== */
+    @media (max-width: 768px) {
+        .header h1 {
+            font-size: 2rem;
+        }
+        
+        .circuit-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .garage-container {
+            width: 100%;
+            max-width: 100%;
+        }
+
+        .nav-tabs {
+            flex-direction: column;
+        }
+
+        .nav-tab {
+            min-width: 100%;
+        }
+
+        .circuit-mode-title {
+            font-size: 2rem;
+        }
+    }
+</style>
+
+</head>
+<body class="dark-mode">
+    <!-- Scan lines pour Initial D -->
+    <div class="scan-lines"></div>
+
+<!-- Pétales de cerisier -->
+<div class="sakura-petals" id="sakura-petals"></div>
+
+<!-- Bandes défilantes multiples -->
+<div class="marquee-container">
+    <div class="marquee-content">
+        <span class="marquee-item">🏁 筑波サーキット / TSUKUBA CIRCUIT</span>
+        <span class="marquee-item">🎵 音楽コントロール / MUSIC CONTROL SYSTEM</span>
+        <span class="marquee-item">🏎️ 最大6台 / MAX 6 CARS ON TRACK</span>
+        <span class="marquee-item">🔊 リアルエンジン音 / REALISTIC ENGINE SOUNDS</span>
+        <span class="marquee-item">📸 車両画像対応 / CAR IMAGES SUPPORTED</span>
+        <span class="marquee-item">⚙️ ホイールエディター / WHEEL EDITOR</span>
+        <span class="marquee-item">🏁 筑波サーキット / TSUKUBA CIRCUIT</span>
+        <span class="marquee-item">🎵 音楽コントロール / MUSIC CONTROL SYSTEM</span>
+        <span class="marquee-item">🏎️ 最大6台 / MAX 6 CARS ON TRACK</span>
+        <span class="marquee-item">🔊 リアルエンジン音 / REALISTIC ENGINE SOUNDS</span>
+        <span class="marquee-item">📸 車両画像対応 / CAR IMAGES SUPPORTED</span>
+        <span class="marquee-item">⚙️ ホイールエディター / WHEEL EDITOR</span>
+    </div>
+</div>
+
+<div class="marquee-container secondary">
+    <div class="marquee-content">
+        <span class="marquee-item">⚡ VERSION 4.0 ULTIMATE</span>
+        <span class="marquee-item">🔍 検索機能 / SEARCH FUNCTION</span>
+        <span class="marquee-item">🎌 INITIAL D MODE</span>
+        <span class="marquee-item">🌸 SAKURA THEME</span>
+        <span class="marquee-item">🚗 ROTATING WHEELS</span>
+        <span class="marquee-item">💾 AUTO-SAVE ENABLED</span>
+        <span class="marquee-item">⚡ VERSION 4.0 ULTIMATE</span>
+        <span class="marquee-item">🔍 検索機能 / SEARCH FUNCTION</span>
+        <span class="marquee-item">🎌 INITIAL D MODE</span>
+        <span class="marquee-item">🌸 SAKURA THEME</span>
+        <span class="marquee-item">🚗 ROTATING WHEELS</span>
+        <span class="marquee-item">💾 AUTO-SAVE ENABLED</span>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Header -->
+    <div class="header">
+        <h1>筑波サーキット</h1>
+        <p style="font-size: 1.3rem; color: var(--accent-color); font-weight: bold; letter-spacing: 0.2em;">TSUKUBA CIRCUIT RACER</p>
+        <p style="margin-top: 0.5rem; opacity: 0.8; font-size: 1.1rem;">V4.0 ULTIMATE EDITION</p>
+    </div>
+
+    <!-- Contrôles thèmes -->
+    <div class="control-bar">
+        <div>
+            <p style="margin-bottom: 0.5rem; font-weight: bold; font-size: 0.9rem;">🎨 テーマ選択 / THEME SELECTION</p>
+            <div class="theme-selector">
+                <button class="theme-btn dark active" onclick="changeTheme('dark')" title="Dark Mode"></button>
+                <button class="theme-btn light" onclick="changeTheme('light')" title="Light Mode"></button>
+                <button class="theme-btn initial-d" onclick="changeTheme('initial-d')" title="🎌 Initial D"></button>
+                <button class="theme-btn blue" onclick="changeTheme('blue')" title="Blue Racing"></button>
+                <button class="theme-btn red" onclick="changeTheme('red')" title="Red Racing"></button>
+                <button class="theme-btn green" onclick="changeTheme('green')" title="Green Racing"></button>
+                <button class="theme-btn sakura" onclick="changeTheme('sakura')" title="🌸 Sakura"></button>
+                <button class="theme-btn sunset" onclick="changeTheme('sunset')" title="🌅 Sunset"></button>
+                <button class="theme-btn night" onclick="changeTheme('night')" title="🌙 Night"></button>
+                <button class="theme-btn wangan" onclick="changeTheme('wangan')" title="🌃 Wangan"></button>
+                <button class="theme-btn gt" onclick="changeTheme('gt')" title="🏆 Gran Turismo"></button>
+            </div>
+        </div>
+        
+        <button class="btn" onclick="toggleAutoSave()">
+            <span id="auto-save-icon">💾</span>
+            <span id="auto-save-text">自動保存: ON</span>
+        </button>
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav-tabs">
+        <button class="nav-tab active" onclick="switchSection('music')">
+            🎵 音楽 / MUSIC
+        </button>
+        <button class="nav-tab" onclick="switchSection('circuit')">
+            🏁 サーキット / CIRCUIT MODE
+        </button>
+        <button class="nav-tab" onclick="openGarage()">
+            🚗 ガレージ / GARAGE
+        </button>
+    </div>
+
+    <!-- SECTION MUSIQUE -->
+    <div id="section-music" class="section active">
+        <div class="card">
+            <h2>🎵 音楽プレーヤー / MUSIC PLAYER</h2>
+            
+            <div class="music-player">
+                <div class="now-playing">
+                    <p class="now-playing-label">再生中 / NOW PLAYING</p>
+                    <p class="track-name" id="track-name">トラックなし / No track loaded</p>
+                </div>
+
+                <div class="progress-bar-container" onclick="seekTrack(event)">
+                    <div class="progress-bar" id="progress-bar"></div>
+                </div>
+
+                <div class="music-controls">
+                    <button class="control-btn" onclick="previousTrack()" title="Previous">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/>
+                        </svg>
+                    </button>
+                    
+                    <button class="control-btn play-btn" id="play-btn" onclick="togglePlay()" title="Play/Pause">
+                        <svg id="play-icon" viewBox="0 0 24 24">
+                            <path d="M8 5v14l11-7z"/>
+                        </svg>
+                    </button>
+                    
+                    <button class="control-btn" onclick="nextTrack()" title="Next">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M16 18h2V6h-2zm-11-7l8.5-6v12z"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="volume-control">
+                    <div class="volume-label">
+                        <span>🔊 音量 / VOLUME</span>
+                        <span id="volume-value">70%</span>
+                    </div>
+                    <input type="range" id="volume" min="0" max="100" value="70" oninput="changeVolume(this.value)">
+                </div>
+            </div>
+
+            <div style="margin-top: 1rem;">
+                <label for="music-upload" class="file-upload-label" style="padding: 0.75rem 1.5rem; font-size: 1rem;">
+                    📁 音楽をアップロード / UPLOAD MUSIC
+                </label>
+                <input type="file" id="music-upload" accept="audio/*" multiple onchange="uploadMusic(this.files)">
+            </div>
+
+            <div class="track-list" id="track-list"></div>
+        </div>
+    </div>
+
+    <!-- SECTION CIRCUIT MODE -->
+    <div id="section-circuit" class="section">
+        <div class="circuit-mode-banner">
+            <p class="circuit-mode-title">CIRCUIT MODE</p>
+            <p style="font-size: 1.2rem; color: white; opacity: 0.9;">
+                サーキット上: <span id="cars-on-track-count" style="font-weight: bold;">0</span> / 6 台<br>
+                Cars on track: <span id="cars-on-track-count-2" style="font-weight: bold;">0</span> / 6
+            </p>
+        </div>
+
+        <div class="circuit-grid" id="circuit-grid">
+            <!-- Les voitures avec images et roues tournantes apparaîtront ici -->
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="card" style="text-align: center;">
+        <p style="color: var(--accent-color); font-weight: bold; font-size: 1.3rem; margin-bottom: 1rem;">
+            🏁 筑波サーキット準備完了 / TSUKUBA CIRCUIT READY 🏁
+        </p>
+        <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+            <button class="btn btn-success" onclick="manualSave()">
+                💾 手動保存 / MANUAL SAVE
+            </button>
+            <button class="btn btn-danger" onclick="clearAllData()">
+                🗑️ すべて削除 / CLEAR ALL
+            </button>
+        </div>
+        <p style="font-size: 0.85rem; margin-top: 1rem; opacity: 0.7;">
+            Tsukuba Circuit Racer V4.0 ULTIMATE - With Wheel Editor & Image Support
+        </p>
+    </div>
+</div>
+
+<!-- GARAGE GLISSANT -->
+<div class="garage-overlay" id="garage-overlay" onclick="closeGarage()"></div>
+<div class="garage-container" id="garage-container">
+    <div class="garage-header">
+        <div>
+            <h2 style="color: var(--accent-color); margin: 0;">私のガレージ</h2>
+            <p style="font-size: 0.9rem; opacity: 0.7; margin-top: 0.3rem;">MY GARAGE - Select & Customize Cars</p>
+        </div>
+        <button class="close-garage" onclick="closeGarage()">×</button>
+    </div>
+
+    <!-- Barre de recherche -->
+    <input 
+        type="text" 
+        class="search-bar" 
+        id="search-bar" 
+        placeholder="🔍 検索 / Search cars..." 
+        oninput="searchCars(this.value)"
+    >
+
+    <!-- Ajouter nouvelle voiture -->
+    <div style="background: rgba(196, 30, 58, 0.1); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
+        <h3 style="color: var(--accent-color); font-size: 1rem; margin-bottom: 0.75rem;">新しい車を追加 / ADD NEW CAR</h3>
+        <input type="text" id="new-car-jp" placeholder="日本語名 (例: シビック タイプR)">
+        <input type="text" id="new-car-en" placeholder="English name (e.g. Honda Civic Type R)">
+        <button class="btn" style="width: 100%; margin-top: 0.5rem;" onclick="addCar()">
+            ➕ 追加 / ADD CAR
+        </button>
+    </div>
+
+    <h3 style="color: var(--accent-color); margin-bottom: 1rem;">
+        車両リスト / CAR LIST
+        <span style="font-size: 0.85rem; opacity: 0.8;">(☑ = サーキットに追加)</span>
+    </h3>
+    <div id="car-list"></div>
+</div>
+
+<!-- ÉDITEUR DE ROUES -->
+<div class="wheel-editor-modal" id="wheel-editor-modal">
+    <div class="wheel-editor-content">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <h2 style="color: var(--accent-color); margin: 0;">⚙️ ホイールエディター / WHEEL EDITOR</h2>
+            <button class="close-garage" onclick="closeWheelEditor()">×</button>
+        </div>
+
+        <div class="wheel-editor-canvas" id="wheel-canvas">
+            <img class="wheel-editor-image" id="wheel-editor-image" src="" alt="Car">
+            <!-- Les marqueurs de roues seront ajoutés dynamiquement -->
+        </div>
+
+        <div class="wheel-controls">
+            <div>
+                <label style="font-weight: bold; margin-bottom: 0.5rem; display: block;">Avant Gauche / Front Left</label>
+                <input type="number" id="fl-size" placeholder="Taille / Size" value="50" oninput="updateWheelSize('fl', this.value)">
+            </div>
+            <div>
+                <label style="font-weight: bold; margin-bottom: 0.5rem; display: block;">Avant Droite / Front Right</label>
+                <input type="number" id="fr-size" placeholder="Taille / Size" value="50" oninput="updateWheelSize('fr', this.value)">
+            </div>
+            <div>
+                <label style="font-weight: bold; margin-bottom: 0.5rem; display: block;">Arrière Gauche / Rear Left</label>
+                <input type="number" id="rl-size" placeholder="Taille / Size" value="50" oninput="updateWheelSize('rl', this.value)">
+            </div>
+            <div>
+                <label style="font-weight: bold; margin-bottom: 0.5rem; display: block;">Arrière Droite / Rear Right</label>
+                <input type="number" id="rr-size" placeholder="Taille / Size" value="50" oninput="updateWheelSize('rr', this.value)">
+            </div>
+        </div>
+
+        <p style="opacity: 0.7; margin-bottom: 1rem; font-size: 0.9rem;">
+            💡 Glissez les marqueurs sur les roues / Drag markers to wheel positions
+        </p>
+
+        <div style="display: flex; gap: 1rem;">
+            <button class="btn" style="flex: 1;" onclick="saveWheelConfig()">
+                ✅ 保存 / SAVE CONFIGURATION
+            </button>
+            <button class="btn btn-secondary" style="flex: 1;" onclick="closeWheelEditor()">
+                ❌ キャンセル / CANCEL
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Audio players -->
+<audio id="music-player" onended="onTrackEnded()" ontimeupdate="updateProgress()"></audio>
+<audio id="car-audio" onended="onCarSoundEnded()"></audio>
+
+<script>
+    // ========== VARIABLES GLOBALES ==========
+    let isPlaying = false;
+    let currentTrackIndex = 0;
+    let tracks = [];
+    let autoSaveEnabled = true;
+    let currentTheme = 'dark';
+    let currentCarSoundPlaying = null;
+    let currentSection = 'music';
+    let currentEditingCarIndex = null;
+    let isDragging = false;
+    let currentWheel = null;
+    
+    const cars = [
+        { 
+            nameJP: 'スカイライン GT-R', 
+            nameEN: 'Nissan Skyline GT-R', 
+            onCircuit: false,
+            image: null,
+            wheels: {
+                fl: { x: 20, y: 60, size: 50 },
+                fr: { x: 75, y: 60, size: 50 },
+                rl: { x: 20, y: 60, size: 50 },
+                rr: { x: 75, y: 60, size: 50 }
+            },
+            sounds: { idle: null, revving: null, acceleration: null, drift: null, turbo: null } 
+        },
+        { 
+            nameJP: 'スープラ', 
+            nameEN: 'Toyota Supra', 
+            onCircuit: false,
+            image: null,
+            wheels: {
+                fl: { x: 20, y: 60, size: 50 },
+                fr: { x: 75, y: 60, size: 50 },
+                rl: { x: 20, y: 60, size: 50 },
+                rr: { x: 75, y: 60, size: 50 }
+            },
+            sounds: { idle: null, revving: null, acceleration: null, drift: null, turbo: null }
+        }
+    ];
+
+    const soundTypes = {
+        idle: { jp: 'アイドリング', en: 'IDLE' },
+        revving: { jp: '空ぶかし', en: 'REVVING' },
+        acceleration: { jp: '加速', en: 'ACCELERATION' },
+        drift: { jp: 'ドリフト', en: 'DRIFT' },
+        turbo: { jp: 'ターボ', en: 'TURBO' }
+    };
+
+    const musicPlayer = document.getElementById('music-player');
+    const carAudio = document.getElementById('car-audio');
+
+    // ========== PÉTALES DE CERISIER ==========
+    function createSakuraPetals() {
+        const container = document.getElementById('sakura-petals');
+        container.innerHTML = '';
+        
+        for (let i = 0; i < 30; i++) {
+            const petal = document.createElement('div');
+            petal.className = 'petal';
+            petal.style.left = Math.random() * 100 + '%';
+            petal.style.animationDuration = (Math.random() * 5 + 5) + 's';
+            petal.style.animationDelay = Math.random() * 5 + 's';
+            container.appendChild(petal);
+        }
+    }
+
+    // ========== NAVIGATION ==========
+    function switchSection(section) {
+        currentSection = section;
+        
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+        
+        document.getElementById('section-' + section).classList.add('active');
+        
+        if (section !== 'garage') {
+            document.querySelectorAll('.nav-tab')[section === 'music' ? 0 : 1].classList.add('active');
+        }
+
+        if (section === 'circuit') {
+            updateCircuitDisplay();
+        }
+    }
+
+    // ========== THÈMES ==========
+    function changeTheme(theme) {
+        document.body.className = theme + '-mode';
+        currentTheme = theme;
+        
+        document.querySelectorAll('.theme-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelector(`.theme-btn.${theme}`).classList.add('active');
+        
+        if (theme === 'sakura') {
+            createSakuraPetals();
+        }
+        
+        if (autoSaveEnabled) autoSave();
+    }
+
+    // ========== MUSIQUE ==========
+    function togglePlay() {
+        if (tracks.length === 0) {
+            alert('音楽をアップロードしてください / Please upload music first');
+            return;
+        }
+
+        const playIcon = document.getElementById('play-icon');
+        
+        if (isPlaying) {
+            musicPlayer.pause();
+            playIcon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+        } else {
+            musicPlayer.play();
+            playIcon.innerHTML = '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>';
+        }
+        isPlaying = !isPlaying;
+    }
+
+    function previousTrack() {
+        if (tracks.length === 0) return;
+        currentTrackIndex = (currentTrackIndex - 1 + tracks.length) % tracks.length;
+        playCurrentTrack();
+    }
+
+    function nextTrack() {
+        if (tracks.length === 0) return;
+        currentTrackIndex = (currentTrackIndex + 1) % tracks.length;
+        playCurrentTrack();
+    }
+
+    function playCurrentTrack() {
+        const track = tracks[currentTrackIndex];
+        musicPlayer.src = track.url;
+        musicPlayer.play();
+        document.getElementById('track-name').textContent = track.name;
+        document.getElementById('play-icon').innerHTML = '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>';
+        isPlaying = true;
+        updateTrackListVisual();
+    }
+
+    function updateTrackListVisual() {
+        document.querySelectorAll('.track-item').forEach((item, index) => {
+            if (index === currentTrackIndex && isPlaying) {
+                item.classList.add('playing');
+            } else {
+                item.classList.remove('playing');
+            }
+        });
+    }
+
+    function onTrackEnded() {
+        nextTrack();
+    }
+
+    function updateProgress() {
+        if (musicPlayer.duration) {
+            const progress = (musicPlayer.currentTime / musicPlayer.duration) * 100;
+            document.getElementById('progress-bar').style.width = progress + '%';
+        }
+    }
+
+    function seekTrack(event) {
+        if (!musicPlayer.duration) return;
+        const container = event.currentTarget;
+        const clickX = event.offsetX;
+        const width = container.offsetWidth;
+        const percentage = clickX / width;
+        musicPlayer.currentTime = musicPlayer.duration * percentage;
+    }
+
+    function changeVolume(value) {
+        musicPlayer.volume = value / 100;
+        document.getElementById('volume-value').textContent = value + '%';
+        if (autoSaveEnabled) autoSave();
+    }
+
+    function uploadMusic(files) {
+        const trackListDiv = document.getElementById('track-list');
+        
+        Array.from(files).forEach(file => {
+            const url = URL.createObjectURL(file);
+            tracks.push({ name: file.name, url: url });
+            
+            const trackDiv = document.createElement('div');
+            trackDiv.className = 'track-item';
+            const index = tracks.length - 1;
+            trackDiv.innerHTML = `
+                <span>${file.name}</span>
+                <button class="btn btn-danger btn-small" onclick="deleteTrack(${index}); event.stopPropagation();">
+                    🗑️
+                </button>
+            `;
+            trackDiv.onclick = () => {
+                currentTrackIndex = index;
+                playCurrentTrack();
+            };
+            trackListDiv.appendChild(trackDiv);
+        });
+
+        alert(`✅ ${files.length} 曲が追加されました / ${files.length} tracks added`);
+        if (autoSaveEnabled) autoSave();
+    }
+
+    function deleteTrack(index) {
+        if (confirm('この曲を削除しますか？ / Delete this track?')) {
+            tracks.splice(index, 1);
+            if (currentTrackIndex >= tracks.length) {
+                currentTrackIndex = Math.max(0, tracks.length -
+
+1);
+}
+refreshTrackList();
+if (autoSaveEnabled) autoSave();
+}
+}
+
+function refreshTrackList() {
+        const trackListDiv = document.getElementById('track-list');
+        trackListDiv.innerHTML = '';
+        
+        tracks.forEach((track, index) => {
+            const trackDiv = document.createElement('div');
+            trackDiv.className = 'track-item';
+            trackDiv.innerHTML = `
+                <span>${track.name}</span>
+                <button class="btn btn-danger btn-small" onclick="deleteTrack(${index}); event.stopPropagation();">
+                    🗑️
+                </button>
+            `;
+            trackDiv.onclick = () => {
+                currentTrackIndex = index;
+                playCurrentTrack();
+            };
+            trackListDiv.appendChild(trackDiv);
+        });
+    }
+
+    // ========== GARAGE ==========
+    function openGarage() {
+        document.getElementById('garage-container').classList.add('open');
+        document.getElementById('garage-overlay').classList.add('active');
+        document.body.style.overflow = 'hidden';
+        refreshCarList();
+    }
+
+    function closeGarage() {
+        document.getElementById('garage-container').classList.remove('open');
+        document.getElementById('garage-overlay').classList.remove('active');
+        document.body.style.overflow = 'auto';
+    }
+
+    // ========== RECHERCHE ==========
+    function searchCars(query) {
+        const items = document.querySelectorAll('.car-item');
+        const searchTerm = query.toLowerCase();
+        
+        items.forEach(item => {
+            const nameJP = item.dataset.nameJp?.toLowerCase() || '';
+            const nameEN = item.dataset.nameEn?.toLowerCase() || '';
+            
+            if (nameJP.includes(searchTerm) || nameEN.includes(searchTerm)) {
+                item.classList.remove('hidden');
+            } else {
+                item.classList.add('hidden');
+            }
+        });
+    }
+
+    function refreshCarList() {
+        const carListDiv = document.getElementById('car-list');
+        carListDiv.innerHTML = '';
+        
+        cars.forEach((car, carIndex) => {
+            const carDiv = document.createElement('div');
+            carDiv.className = 'car-item';
+            carDiv.dataset.nameJp = car.nameJP;
+            carDiv.dataset.nameEn = car.nameEN;
+            
+            carDiv.innerHTML = `
+                <div class="car-header">
+                    <div class="car-image-container">
+                        ${car.image ? 
+                            `<img src="${car.image}" class="car-image" alt="${car.nameEN}">` : 
+                            `<span class="car-image-placeholder">🚗</span>`
+                        }
+                        <label for="car-image-${carIndex}" class="file-upload-label" style="position: absolute; bottom: 5px; right: 5px; padding: 0.3rem 0.6rem; font-size: 0.75rem;">
+                            📸
+                        </label>
+                        <input type="file" id="car-image-${carIndex}" accept="image/*" onchange="uploadCarImage(${carIndex}, this.files[0])">
+                    </div>
+                    
+                    <div class="car-info">
+                        <p class="car-name">${car.nameJP}</p>
+                        <p class="car-name-en">${car.nameEN}</p>
+                        
+                        <div class="car-actions">
+                            <input type="checkbox" class="car-checkbox" ${car.onCircuit ? 'checked' : ''} onchange="toggleCarOnCircuit(${carIndex})" title="サーキットに追加">
+                            ${car.image ? `
+                                <button class="btn btn-small" onclick="openWheelEditor(${carIndex})">
+                                    ⚙️ ホイール / WHEELS
+                                </button>
+                            ` : ''}
+                            ${cars.length > 1 ? `
+                                <button class="btn btn-danger btn-small" onclick="deleteCar(${carIndex})">
+                                    🗑️
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 0.3rem; margin: 0.75rem 0;">
+                    ${Object.keys(soundTypes).map(soundType => {
+                        const hasSound = car.sounds[soundType];
+                        return `<span style="flex: 1; text-align: center; padding: 0.5rem; background: ${hasSound ? '#28a745' : '#666'}; border-radius: 6px; font-size: 0.75rem; font-weight: bold;">
+                            ${hasSound ? '✓' : '○'} ${soundTypes[soundType].jp}
+                        </span>`;
+                    }).join('')}
+                </div>
+
+                <details style="margin-top: 1rem;">
+                    <summary style="cursor: pointer; padding: 0.75rem; background: rgba(0, 0, 0, 0.2); border-radius: 6px; font-weight: bold;">
+                        🔊 エンジン音を追加 / ADD SOUNDS
+                    </summary>
+                    <div style="padding: 1rem; background: rgba(0, 0, 0, 0.1); border-radius: 6px; margin-top: 0.5rem;">
+                        ${Object.keys(soundTypes).map(soundType => `
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin: 0.5rem 0;">
+                                <span style="font-weight: bold; font-size: 0.9rem;">${soundTypes[soundType].jp} / ${soundTypes[soundType].en}</span>
+                                <label for="sound-${carIndex}-${soundType}" class="file-upload-label">
+                                    ${car.sounds[soundType] ? '🔄 Replace' : '📁 Upload'}
+                                </label>
+                                <input type="file" id="sound-${carIndex}-${soundType}" accept="audio/*" onchange="uploadCarSound(${carIndex}, '${soundType}', this.files[0])">
+                            </div>
+                        `).join('')}
+                    </div>
+                </details>
+            `;
+            
+            carListDiv.appendChild(carDiv);
+        });
+    }
+
+    function addCar() {
+        const nameJP = document.getElementById('new-car-jp').value.trim();
+        const nameEN = document.getElementById('new-car-en').value.trim();
+        
+        if (!nameJP && !nameEN) {
+            alert('名前を入力してください / Please enter a name');
+            return;
+        }
+
+        cars.push({ 
+            nameJP: nameJP || nameEN, 
+            nameEN: nameEN || nameJP, 
+            onCircuit: false,
+            image: null,
+            wheels: {
+                fl: { x: 20, y: 60, size: 50 },
+                fr: { x: 75, y: 60, size: 50 },
+                rl: { x: 20, y: 60, size: 50 },
+                rr: { x: 75, y: 60, size: 50 }
+            },
+            sounds: { idle: null, revving: null, acceleration: null, drift: null, turbo: null }
+        });
+
+        document.getElementById('new-car-jp').value = '';
+        document.getElementById('new-car-en').value = '';
+        
+        refreshCarList();
+        updateCircuitDisplay();
+        alert('✅ 車が追加されました / Car added!');
+        if (autoSaveEnabled) autoSave();
+    }
+
+    function deleteCar(index) {
+        if (cars.length <= 1) {
+            alert('最低1台の車が必要です / At least one car is required');
+            return;
+        }
+        
+        if (confirm('この車を削除しますか？ / Delete this car?')) {
+            cars.splice(index, 1);
+            refreshCarList();
+            updateCircuitDisplay();
+            if (autoSaveEnabled) autoSave();
+        }
+    }
+
+    function toggleCarOnCircuit(carIndex) {
+        const carsOnCircuit = cars.filter(c => c.onCircuit).length;
+        
+        if (!cars[carIndex].onCircuit && carsOnCircuit >= 6) {
+            alert('サーキットには最大6台までです / Maximum 6 cars on circuit');
+            refreshCarList();
+            return;
+        }
+        
+        cars[carIndex].onCircuit = !cars[carIndex].onCircuit;
+        updateCircuitDisplay();
+        if (autoSaveEnabled) autoSave();
+    }
+
+    // ========== UPLOAD IMAGE ==========
+    function uploadCarImage(carIndex, file) {
+        if (!file) return;
+        
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            cars[carIndex].image = e.target.result;
+            refreshCarList();
+            updateCircuitDisplay();
+            alert('✅ 画像が追加されました / Image added!');
+            if (autoSaveEnabled) autoSave();
+        };
+        reader.readAsDataURL(file);
+    }
+
+    // ========== ÉDITEUR DE ROUES ==========
+    function openWheelEditor(carIndex) {
+        currentEditingCarIndex = carIndex;
+        const car = cars[carIndex];
+        
+        if (!car.image) {
+            alert('先に車の画像をアップロードしてください / Please upload car image first');
+            return;
+        }
+
+        document.getElementById('wheel-editor-modal').classList.add('open');
+        document.getElementById('wheel-editor-image').src = car.image;
+        
+        // Initialiser les valeurs
+        document.getElementById('fl-size').value = car.wheels.fl.size;
+        document.getElementById('fr-size').value = car.wheels.fr.size;
+        document.getElementById('rl-size').value = car.wheels.rl.size;
+        document.getElementById('rr-size').value = car.wheels.rr.size;
+        
+        // Créer les marqueurs de roues
+        setTimeout(() => {
+            createWheelMarkers(car.wheels);
+        }, 100);
+    }
+
+    function closeWheelEditor() {
+        document.getElementById('wheel-editor-modal').classList.remove('open');
+        currentEditingCarIndex = null;
+    }
+
+    function createWheelMarkers(wheels) {
+        const canvas = document.getElementById('wheel-canvas');
+        
+        // Supprimer les anciens marqueurs
+        canvas.querySelectorAll('.wheel-marker').forEach(m => m.remove());
+        
+        // Créer les nouveaux marqueurs
+        ['fl', 'fr', 'rl', 'rr'].forEach(wheel => {
+            const marker = document.createElement('div');
+            marker.className = `wheel-marker ${wheel === 'fl' ? 'front-left' : wheel === 'fr' ? 'front-right' : wheel === 'rl' ? 'rear-left' : 'rear-right'}`;
+            marker.dataset.wheel = wheel;
+            marker.style.width = wheels[wheel].size + 'px';
+            marker.style.height = wheels[wheel].size + 'px';
+            marker.style.left = wheels[wheel].x + '%';
+            marker.style.top = wheels[wheel].y + '%';
+            marker.style.transform = 'translate(-50%, -50%)';
+            
+            // Drag and drop
+            marker.addEventListener('mousedown', startDrag);
+            
+            canvas.appendChild(marker);
+        });
+    }
+
+    function startDrag(e) {
+        isDragging = true;
+        currentWheel = e.currentTarget;
+        
+        const canvas = document.getElementById('wheel-canvas');
+        
+        function onMouseMove(event) {
+            if (!isDragging) return;
+            
+            const rect = canvas.getBoundingClientRect();
+            const x = ((event.clientX - rect.left) / rect.width) * 100;
+            const y = ((event.clientY - rect.top) / rect.height) * 100;
+            
+            currentWheel.style.left = x + '%';
+            currentWheel.style.top = y + '%';
+        }
+        
+        function onMouseUp() {
+            isDragging = false;
+            document.removeEventListener('mousemove', onMouseMove);
+            document.removeEventListener('mouseup', onMouseUp);
+        }
+        
+        document.addEventListener('mousemove', onMouseMove);
+        document.addEventListener('mouseup', onMouseUp);
+    }
+
+    function updateWheelSize(wheel, size) {
+        const marker = document.querySelector(`.wheel-marker[data-wheel="${wheel}"]`);
+        if (marker) {
+            marker.style.width = size + 'px';
+            marker.style.height = size + 'px';
+        }
+    }
+
+    function saveWheelConfig() {
+        if (currentEditingCarIndex === null) return;
+        
+        const car = cars[currentEditingCarIndex];
+        
+        ['fl', 'fr', 'rl', 'rr'].forEach(wheel => {
+            const marker = document.querySelector(`.wheel-marker[data-wheel="${wheel}"]`);
+            if (marker) {
+                car.wheels[wheel].x = parseFloat(marker.style.left);
+                car.wheels[wheel].y = parseFloat(marker.style.top);
+                car.wheels[wheel].size = parseInt(document.getElementById(`${wheel}-size`).value);
+            }
+        });
+        
+        updateCircuitDisplay();
+        closeWheelEditor();
+        alert('✅ ホイール設定が保存されました / Wheel configuration saved!');
+        if (autoSaveEnabled) autoSave();
+    }
+
+    // ========== SONS DE VOITURE ==========
+    function uploadCarSound(carIndex, soundType, file) {
+        if (!file) return;
+        
+        const url = URL.createObjectURL(file);
+        cars[carIndex].sounds[soundType] = { name: file.name, url: url };
+        
+        refreshCarList();
+        updateCircuitDisplay();
+        alert(`✅ ${soundTypes[soundType].jp} の音が追加されました / ${soundTypes[soundType].en} sound added`);
+        if (autoSaveEnabled) autoSave();
+    }
+
+    // ========== CIRCUIT MODE ==========
+    function updateCircuitDisplay() {
+        const circuitGrid = document.getElementById('circuit-grid');
+        const carsOnCircuit = cars.filter(c => c.onCircuit);
+        
+        document.getElementById('cars-on-track-count').textContent = carsOnCircuit.length;
+        document.getElementById('cars-on-track-count-2').textContent = carsOnCircuit.length;
+        
+        circuitGrid.innerHTML = '';
+        
+        if (carsOnCircuit.length === 0) {
+            circuitGrid.innerHTML = `
+                <div class="card" style="grid-column: 1 / -1; text-align: center; padding: 3rem;">
+                    <p style="font-size: 1.5rem; margin-bottom: 1rem;">
+                        🏁 サーキットに車がありません / No cars on circuit
+                    </p>
+                    <p style="opacity: 0.7; margin-bottom: 2rem;">
+                        ガレージで車を選択してください / Select cars in the garage
+                    </p>
+                    <button class="btn" onclick="openGarage()">
+                        🚗 ガレージを開く / OPEN GARAGE
+                    </button>
+                </div>
+            `;
+            return;
+        }
+        
+        carsOnCircuit.forEach((car) => {
+            const carCard = document.createElement('div');
+            carCard.className = 'circuit-car-card';
+            const carIndexOriginal = cars.indexOf(car);
+            
+            carCard.innerHTML = `
+                <div class="circuit-car-image-container">
+                    ${car.image ? `
+                        <img src="${car.image}" class="circuit-car-image" alt="${car.nameEN}">
+                        ${car.image && car.wheels ? `
+                            <div class="circuit-wheel" data-car="${carIndexOriginal}" data-wheel="fl" style="
+                                left: ${car.wheels.fl.x}%;
+                                top: ${car.wheels.fl.y}%;
+                                width: ${car.wheels.fl.size}px;
+                                height: ${car.wheels.fl.size}px;
+                                transform: translate(-50%, -50%);
+                            "></div>
+                            <div class="circuit-wheel" data-car="${carIndexOriginal}" data-wheel="fr" style="
+                                left: ${car.wheels.fr.x}%;
+                                top: ${car.wheels.fr.y}%;
+                                width: ${car.wheels.fr.size}px;
+                                height: ${car.wheels.fr.size}px;
+                                transform: translate(-50%, -50%);
+                            "></div>
+                            <div class="circuit-wheel" data-car="${carIndexOriginal}" data-wheel="rl" style="
+                                left: ${car.wheels.rl.x}%;
+                                top: ${car.wheels.rl.y}%;
+                                width: ${car.wheels.rl.size}px;
+                                height: ${car.wheels.rl.size}px;
+                                transform: translate(-50%, -50%);
+                            "></div>
+                            <div class="circuit-wheel" data-car="${carIndexOriginal}" data-wheel="rr" style="
+                                left: ${car.wheels.rr.x}%;
+                                top: ${car.wheels.rr.y}%;
+                                width: ${car.wheels.rr.size}px;
+                                height: ${car.wheels.rr.size}px;
+                                transform: translate(-50%, -50%);
+                            "></div>
+                        ` : ''}
+                    ` : `
+                        <div style="font-size: 5rem; opacity: 0.3;">🚗</div>
+                    `}
+                </div>
+                
+                <p class="circuit-car-name">${car.nameJP}</p>
+                <p class="circuit-car-name-en">${car.nameEN}</p>
+                
+                <div class="circuit-sound-buttons">
+                    ${Object.keys(soundTypes).map(soundType => {
+                        const hasSound = car.sounds[soundType];
+                        return `
+                            <button class="circuit-sound-btn ${hasSound ? '' : 'disabled'}" 
+                                    onclick="${hasSound ? `playCircuitSound(${carIndexOriginal}, '${soundType}')` : ''}"
+                                    data-car="${carIndexOriginal}" data-sound="${soundType}">
+                                <span>${soundTypes[soundType].jp} / ${soundTypes[soundType].en}</span>
+                                <span style="font-size: 1.3rem;">${hasSound ? '▶' : '🔒'}</span>
+                            </button>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+            
+            circuitGrid.appendChild(carCard);
+        });
+    }
+
+    function playCircuitSound(carIndex, soundType) {
+        const car = cars[carIndex];
+        const sound = car.sounds[soundType];
+        
+        if (!sound) return;
+
+        // Arrêter le son précédent
+        if (currentCarSoundPlaying) {
+            const prevBtn = document.querySelector(`[data-car="${currentCarSoundPlaying.carIndex}"][data-sound="${currentCarSoundPlaying.soundType}"]`);
+            if (prevBtn) {
+                prevBtn.classList.remove('playing');
+                // Arrêter l'animation des roues
+                document.querySelectorAll(`.circuit-wheel[data-car="${currentCarSoundPlaying.carIndex}"]`).forEach(w => {
+                    w.classList.add('paused');
+                });
+            }
+        }
+
+        // Si c'est le même son, on l'arrête
+        if (currentCarSoundPlaying && currentCarSoundPlaying.carIndex === carIndex && currentCarSoundPlaying.soundType === soundType) {
+            carAudio.pause();
+            carAudio.currentTime = 0;
+            currentCarSoundPlaying = null;
+            return;
+        }
+
+        // Jouer le nouveau son
+        carAudio.src = sound.url;
+        carAudio.play();
+        currentCarSoundPlaying = { carIndex, soundType };
+        
+        const btn = document.querySelector(`[data-car="${carIndex}"][data-sound="${soundType}"]`);
+        if (btn) btn.classList.add('playing');
+        
+        // Animer les roues
+        document.querySelectorAll(`.circuit-wheel[data-car="${carIndex}"]`).forEach(w => {
+            w.classList.remove('paused');
+        });
+    }
+
+    function onCarSoundEnded() {
+        if (currentCarSoundPlaying) {
+            const btn = document.querySelector(`[data-car="${currentCarSoundPlaying.carIndex}"][data-sound="${currentCarSoundPlaying.soundType}"]`);
+            if (btn) btn.classList.remove('playing');
+            
+            // Arrêter l'animation des roues
+            document.querySelectorAll(`.circuit-wheel[data-car="${currentCarSoundPlaying.carIndex}"]`).forEach(w => {
+                w.classList.add('paused');
+            });
+            
+            currentCarSoundPlaying = null;
+        }
+    }
+
+    // ========== SAUVEGARDE ==========
+    function toggleAutoSave() {
+        autoSaveEnabled = !autoSaveEnabled;
+        const text = document.getElementById('auto-save-text');
+        const icon = document.getElementById('auto-save-icon');
+        
+        if (autoSaveEnabled) {
+            text.textContent = '自動保存: ON';
+            icon.textContent = '💾';
+            manualSave();
+        } else {
+            text.textContent = '自動保存: OFF';
+            icon.textContent = '⏸️';
+        }
+    }
+
+    function autoSave() {
+        if (autoSaveEnabled) {
+            setTimeout(manualSave, 1000);
+        }
+    }
+
+    function manualSave() {
+        try {
+            const data = {
+                tracks: tracks,
+                cars: cars,
+                volume: document.getElementById('volume').value,
+                theme: currentTheme,
+                autoSaveEnabled: autoSaveEnabled
+            };
+            
+            localStorage.setItem('tsukuba-racer-v4-ultimate', JSON.stringify(data));
+            
+            const saveIcon = document.getElementById('auto-save-icon');
+            const originalIcon = saveIcon.textContent;
+            saveIcon.textContent = '✅';
+            setTimeout(() => {
+                saveIcon.textContent = autoSaveEnabled ? '💾' : '⏸️';
+            }, 1000);
+            
+            console.log('✅ データが保存されました / Data saved');
+        } catch (e) {
+            console.error('❌ 保存エラー / Save error:', e);
+            alert('保存に失敗しました。データが大きすぎる可能性があります。 / Save failed. Data might be too large.');
+        }
+    }
+
+    function loadData() {
+        try {
+            const saved = localStorage.getItem('tsukuba-racer-v4-ultimate');
+            if (!saved) return;
+            
+            const data = JSON.parse(saved);
+            
+            if (data.tracks && data.tracks.length > 0) {
+                tracks = data.tracks;
+                refreshTrackList();
+            }
+            
+            if (data.cars && data.cars.length > 0) {
+                while (cars.length > 0) cars.pop();
+                data.cars.forEach(car => cars.push(car));
+            }
+            
+            if (data.volume) {
+                document.getElementById('volume').value = data.volume;
+                changeVolume(data.volume);
+            }
+            
+            if (data.theme) {
+                changeTheme(data.theme);
+            }
+            
+            if (data.autoSaveEnabled !== undefined) {
+                autoSaveEnabled = data.autoSaveEnabled;
+                if (!autoSaveEnabled) {
+                    document.getElementById('auto-save-text').textContent = '自動保存: OFF';
+                    document.getElementById('auto-save-icon').textContent = '⏸️';
+                }
+            }
+            
+            updateCircuitDisplay();
+            console.log('✅ データが読み込まれました / Data loaded');
+        } catch (e) {
+            console.error('❌ 読み込みエラー / Load error:', e);
+        }
+    }
+
+    function clearAllData() {
+        if (confirm('すべてのデータを削除しますか？\nこの操作は取り消せません。\n\nDelete all data?\nThis action cannot be undone.')) {
+            localStorage.removeItem('tsukuba-racer-v4-ultimate');
+            alert('✅ すべてのデータが削除されました / All data cleared');
+            location.reload();
+        }
+    }
+
+    // ========== INITIALISATION ==========
+    window.addEventListener('load', () => {
+        loadData();
+        updateCircuitDisplay();
+        console.log('🏁 筑波サーキット V4.0 ULTIMATE 準備完了!');
+        console.log('✨ Features: Search, Initial D Theme, Car Images, Wheel Editor, Rotating Wheels');
+    });
+
+    window.addEventListener('beforeunload', () => {
+        if (autoSaveEnabled) {
+            manualSave();
+        }
+    });
+</script>
